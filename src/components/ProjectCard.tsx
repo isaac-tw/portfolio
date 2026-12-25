@@ -1,5 +1,5 @@
 import LazyLoad from 'react-lazyload';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import Tooltip from '@mui/material/Tooltip';
 
 interface ProjectCardProps {

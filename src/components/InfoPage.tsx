@@ -1,5 +1,5 @@
 import { useMemo, useRef, type MutableRefObject } from 'react';
-import { useParams, type LoaderFunctionArgs } from 'react-router-dom';
+import { useParams, type LoaderFunctionArgs } from 'react-router';
 import { useScrollDirection } from 'react-use-scroll-direction';
 import { isBrowser } from 'react-device-detect';
 import { Gallery, Item } from 'react-photoswipe-gallery';

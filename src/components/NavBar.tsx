@@ -1,4 +1,4 @@
-import { Link, NavLink } from 'react-router-dom';
+import { Link, NavLink } from 'react-router';
 import { IconButton } from '@mui/material';
 import { Email, GitHub } from '@mui/icons-material';
 import { EMAIL_ADDRESS, GITHUB_LINK } from '../utils/constants';

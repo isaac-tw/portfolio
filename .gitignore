@@ -11,6 +11,7 @@
 # production
 /build
 /protected-content/
+**/.dev.vars*
 
 # misc
 .DS_Store

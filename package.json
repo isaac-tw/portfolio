@@ -30,7 +30,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
-    "test:auth": "tsc -p content-service/tsconfig.json && node --test content-service/auth.test.ts",
+    "test:content-service": "tsc -p content-service/tsconfig.json && node --test content-service/*.test.ts",
     "auth:secrets": "node content-service/generate-auth-secrets.ts",
     "preview": "vite preview",
     "predeploy": "pnpm run build",

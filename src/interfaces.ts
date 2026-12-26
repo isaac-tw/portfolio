@@ -57,6 +57,10 @@ interface Project {
   year: number;
 }
 
+export interface ProjectSummary extends Pick<Project, 'id' | 'name' | 'subtitle'> {
+  access: 'public' | 'protected';
+}
+
 export interface Projects {
   'candle-chair': Project;
   duplo: Project;

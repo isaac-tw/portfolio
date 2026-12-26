@@ -2,13 +2,10 @@ import Box from '@mui/material/Box';
 import Grid from '@mui/material/Unstable_Grid2';
 
 import ProjectCard from './ProjectCard';
-import {
-  type Projects,
-  type Misc
-} from '../interfaces';
+import { type ProjectSummary } from '../interfaces';
 
 interface ProjectGridProps {
-  projects: Projects | Misc;
+  projects: Record<string, ProjectSummary>;
 }
 
 export default function ProjectGrid({

@@ -7,7 +7,7 @@ import {
 import {
   projects,
   misc
-} from '../data/projects';
+} from '../data/projectCatalog';
 import AboutSection from '../components/AboutSection';
 import ErrorPage from '../components/ErrorPage';
 import Home from '../components/Home';

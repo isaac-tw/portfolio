@@ -74,3 +74,11 @@ export const misc = {
     access: 'public'
   }
 } satisfies Record<keyof Misc, ProjectSummary>;
+
+type ProjectCatalog = typeof projects & typeof misc;
+
+export type ProtectedProjectId = {
+  [Id in keyof ProjectCatalog]: ProjectCatalog[Id]['access'] extends 'protected'
+    ? Id
+    : never;
+}[keyof ProjectCatalog];

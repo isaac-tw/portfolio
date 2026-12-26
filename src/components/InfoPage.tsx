@@ -6,17 +6,21 @@ import { Gallery, Item } from 'react-photoswipe-gallery';
 
 import DetailSection from './DetailSection';
 import projects from '../data/projects';
+import { protectedPreviews } from '../data/protectedPreviews';
 import { getWidthAndHeight } from '../utils/utils';
-import { type Projects } from '../interfaces';
+import { type Project } from '../interfaces';
 
-export async function loader({ params }: LoaderFunctionArgs): Promise<Response | undefined> {
-  const project = projects[params.projectId as keyof Projects];
-  if (project !== undefined) {
-    return new Response('', {
-      status: 404,
-      statusText: 'Not Found'
-    });
+const availableProjects: Record<string, Project> = {
+  ...projects,
+  ...protectedPreviews
+};
+
+export async function loader({ params }: LoaderFunctionArgs): Promise<null> {
+  if (!params.projectId || !Object.hasOwn(availableProjects, params.projectId)) {
+    throw new Response('', { status: 404, statusText: 'Not Found' });
   }
+
+  return null;
 }
 
 export default function InfoPage() {
@@ -27,7 +31,7 @@ export default function InfoPage() {
     duration,
     note,
     details
-  } = projects[projectId as keyof Projects];
+  } = availableProjects[projectId ?? ''];
   const infoPageRef = useRef<HTMLHeadingElement>(null);
   const infoPageCapRef = useRef<HTMLHeadingElement>(null);
   const clientWidth = document.body.clientWidth;

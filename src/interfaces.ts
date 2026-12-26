@@ -47,7 +47,7 @@ export interface Item {
   src?: string;
 }
 
-interface Project {
+export interface Project {
   details: Item[][];
   duration: string;
   id: string;

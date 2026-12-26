@@ -10,6 +10,7 @@
 
 # production
 /build
+/protected-content/
 
 # misc
 .DS_Store

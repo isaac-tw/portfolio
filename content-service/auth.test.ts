@@ -58,8 +58,11 @@ test('tampering, expiration and password rotation invalidate sessions', async() 
   assert.equal(await hasSession(valid, env, now), true);
   assert.equal(await hasSession(valid, env, now + 8 * 60 * 60 * 1000), false);
 
-  const replacement = token.endsWith('A') ? 'B' : 'A';
-  const tampered = request('/protected/file', 'GET', null, origin, `__Host-portfolio_access=${token.slice(0, -1)}${replacement}`);
+  const parts = token.split('.');
+  const signature = parts[3];
+  const replacement = signature.startsWith('A') ? 'B' : 'A';
+  const tamperedToken = [...parts.slice(0, 3), `${replacement}${signature.slice(1)}`].join('.');
+  const tampered = request('/protected/file', 'GET', null, origin, `__Host-portfolio_access=${tamperedToken}`);
   assert.equal(await hasSession(tampered, env, now), false);
   assert.equal(await hasSession(valid, { ...env, AUTH_PASSWORD_HASH: 'a'.repeat(64) }, now), false);
 });

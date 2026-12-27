@@ -1,14 +1,20 @@
-import { useMemo, useRef, type MutableRefObject } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent, type MutableRefObject } from 'react';
 import { useParams, type LoaderFunctionArgs } from 'react-router';
 import { useScrollDirection } from 'react-use-scroll-direction';
 import { isBrowser } from 'react-device-detect';
 import { Gallery, Item } from 'react-photoswipe-gallery';
 
 import DetailSection from './DetailSection';
+import ProtectedProjectAccess, { type AccessState } from './ProtectedProjectAccess';
 import projects from '../data/projects';
 import { protectedPreviews } from '../data/protectedPreviews';
 import { getWidthAndHeight } from '../utils/utils';
-import { type Project } from '../interfaces';
+import { grantProtectedAccess, hasProtectedAccess, loadProtectedDetails } from '../utils/contentService';
+import { type Item as ProjectItem, type Project } from '../interfaces';
+
+const contentServiceOrigin = typeof import.meta.env.VITE_CONTENT_SERVICE_ORIGIN === 'string'
+  ? import.meta.env.VITE_CONTENT_SERVICE_ORIGIN
+  : '';
 
 const availableProjects: Record<string, Project> = {
   ...projects,
@@ -25,13 +31,83 @@ export async function loader({ params }: LoaderFunctionArgs): Promise<null> {
 
 export default function InfoPage() {
   const { projectId } = useParams();
+  const isProtected = Object.hasOwn(protectedPreviews, projectId ?? '');
+  const [privateDetails, setPrivateDetails] = useState<{ id: string; details: ProjectItem[][] } | null>(null);
+  const [accessState, setAccessState] = useState<AccessState | 'ready'>('checking');
+  const [password, setPassword] = useState('');
+  const [accessError, setAccessError] = useState('');
+
+  useEffect(() => {
+    if (!isProtected || !contentServiceOrigin || !projectId) return;
+    let active = true;
+    setAccessState('checking');
+    setPrivateDetails(null);
+    setAccessError('');
+
+    void (async() => {
+      try {
+        if (!await hasProtectedAccess(contentServiceOrigin)) {
+          if (active) setAccessState('locked');
+          return;
+        }
+        if (active) setAccessState('loading');
+        const details = await loadProtectedDetails(contentServiceOrigin, projectId);
+        if (active) {
+          if (details) {
+            setPrivateDetails({ id: projectId, details });
+            setAccessState('ready');
+          } else {
+            setAccessState('locked');
+          }
+        }
+      } catch {
+        if (active) setAccessState('unavailable');
+      }
+    })();
+
+    return () => { active = false; };
+  }, [isProtected, projectId]);
+
+  async function submitPassword(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!projectId || accessState === 'submitting') return;
+    setAccessState('submitting');
+    setAccessError('');
+
+    try {
+      if (!await grantProtectedAccess(contentServiceOrigin, password)) {
+        setAccessError('Incorrect password. Please try again.');
+        setAccessState('locked');
+        return;
+      }
+      setPassword('');
+      setAccessState('loading');
+      const details = await loadProtectedDetails(contentServiceOrigin, projectId);
+      if (!details) {
+        setAccessError('Access could not be saved. Please try again.');
+        setAccessState('locked');
+        return;
+      }
+      setPrivateDetails({ id: projectId, details });
+      setAccessState('ready');
+    } catch {
+      setAccessState('unavailable');
+    }
+  }
+
+  const project = projectId && privateDetails?.id === projectId
+    ? { ...availableProjects[projectId], details: privateDetails.details }
+    : availableProjects[projectId ?? ''];
   const {
     id,
     year,
     duration,
     note,
     details
-  } = availableProjects[projectId ?? ''];
+  } = project;
+  const assetBaseUrl = isProtected && privateDetails?.id === projectId
+    ? new URL(`/api/content/projects/${id}/`, contentServiceOrigin).href
+    : undefined;
   const infoPageRef = useRef<HTMLHeadingElement>(null);
   const infoPageCapRef = useRef<HTMLHeadingElement>(null);
   const clientWidth = document.body.clientWidth;
@@ -119,8 +195,17 @@ export default function InfoPage() {
     <div className='info-page' ref={infoPageRef}>
       {infoPageCover}
       <div className='info-page__content'>
-        {details.map((detail, detailIndex) => (
+        {isProtected && contentServiceOrigin && accessState !== 'ready' ? (
+          <ProtectedProjectAccess
+            state={accessState}
+            password={password}
+            error={accessError}
+            onPasswordChange={setPassword}
+            onSubmit={submitPassword}
+          />
+        ) : details.map((detail, detailIndex) => (
           <DetailSection
+            assetBaseUrl={assetBaseUrl}
             clientWidth={clientWidth}
             detail={detail}
             id={id}

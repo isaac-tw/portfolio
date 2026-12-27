@@ -10,6 +10,7 @@ import { getWidthAndHeight } from '../utils/utils';
 import { type Item } from '../interfaces';
 
 interface DetailSectionProps {
+  assetBaseUrl?: string;
   clientWidth: number;
   detail: Item[];
   id: string;
@@ -17,6 +18,7 @@ interface DetailSectionProps {
 }
 
 export default function DetailSection({
+  assetBaseUrl,
   clientWidth,
   detail,
   id,
@@ -60,6 +62,7 @@ export default function DetailSection({
                   a long as a block is visible in viewport, we start loading the next image */}
                   <LazyLoad height={height} once offset={height} resize>
                     <Detail
+                      assetBaseUrl={assetBaseUrl}
                       id={id}
                       item={item}
                       width={width}
@@ -73,7 +76,7 @@ export default function DetailSection({
         </Box>
       </div>
     ),
-    [clientWidth, detail, id]
+    [assetBaseUrl, clientWidth, detail, id]
   );
 
   return (

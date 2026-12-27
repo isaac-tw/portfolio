@@ -3,6 +3,7 @@ import SingleImageGallery from './shared/SingleImageGallery';
 import { type Item } from '../interfaces';
 
 interface DetailProps {
+  assetBaseUrl?: string;
   id: string;
   item: Item;
   width: number;
@@ -10,6 +11,7 @@ interface DetailProps {
 }
 
 export default function Detail({
+  assetBaseUrl,
   id,
   item: {
     component,
@@ -56,7 +58,9 @@ export default function Detail({
         <SingleImageGallery
           className="detail-block__img"
           alt={file}
-          src={new URL(`../assets/${id}/details/${id}_${file}_IsaacHuang.${format}`, import.meta.url).href}
+          src={assetBaseUrl
+            ? `${assetBaseUrl}details/${id}_${file}_IsaacHuang.${format}`
+            : new URL(`../assets/${id}/details/${id}_${file}_IsaacHuang.${format}`, import.meta.url).href}
           width={width}
           height={height}
         />

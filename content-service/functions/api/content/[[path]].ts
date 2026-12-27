@@ -21,7 +21,10 @@ export const onRequestOptions = ({ request, env }: ContentContext): Response => 
 export async function onRequestGet({ request, env, params }: ContentContext): Promise<Response> {
   const bucket = env.PROTECTED_CONTENT;
   if (!isConfigured(env) || !bucket) return new Response(null, { status: 503 });
-  if (!isAllowedOrigin(request, env)) return new Response(null, { status: 403 });
+  // Image elements usually omit Origin; the signed cookie still gates every read.
+  if (request.headers.has('Origin') && !isAllowedOrigin(request, env)) {
+    return new Response(null, { status: 403 });
+  }
   if (!await hasSession(request, env)) return response(null, 401, env);
 
   const path = params.path;

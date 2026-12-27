@@ -15,7 +15,7 @@ const path = ['projects', 'rebalance', 'project.json'];
 function request(requestOrigin = origin, cookie?: string): Request {
   return new Request('https://content.isaac-tw.dev/api/content/projects/rebalance/project.json', {
     headers: {
-      Origin: requestOrigin,
+      ...(requestOrigin && { Origin: requestOrigin }),
       ...(cookie && { Cookie: cookie })
     }
   });
@@ -34,6 +34,7 @@ test('private objects cannot be read before password access is granted', async()
   };
 
   assert.equal((await onRequestGet({ request: request(), env, params: { path } })).status, 401);
+  assert.equal((await onRequestGet({ request: request(''), env, params: { path } })).status, 401);
   assert.equal((await onRequestGet({ request: request('https://other.example'), env, params: { path } })).status, 403);
   assert.equal(reads, 0);
   assert.equal((await onRequestGet({ request: request(), env: authEnv, params: { path } })).status, 503);
@@ -63,7 +64,11 @@ test('one valid session reads private JSON and assets from R2', async() => {
   assert.equal(found.headers.get('X-Content-Type-Options'), 'nosniff');
   assert.deepEqual(keys, ['projects/rebalance/project.json']);
 
+  const image = await onRequestGet({ request: request('', cookie), env, params: { path } });
+  assert.equal(image.status, 200);
+  assert.deepEqual(keys, ['projects/rebalance/project.json', 'projects/rebalance/project.json']);
+
   assert.equal((await onRequestGet({ request: request(origin, cookie), env, params: { path: ['missing.webp'] } })).status, 404);
   assert.equal((await onRequestGet({ request: request(origin, cookie), env, params: { path: ['..', 'private'] } })).status, 400);
-  assert.deepEqual(keys, ['projects/rebalance/project.json', 'missing.webp']);
+  assert.deepEqual(keys, ['projects/rebalance/project.json', 'projects/rebalance/project.json', 'missing.webp']);
 });
